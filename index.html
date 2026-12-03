@@ -535,7 +535,7 @@ html{scroll-behavior:auto !important}
     <!-- Callback form (Netlify Forms) -->
     <form name="callback" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-reveal="up" style="max-width:560px;margin:0 auto;background:rgba(251,248,244,.10);border:1.5px solid rgba(227,192,122,.65);border-radius:24px;padding:26px 22px 22px;box-sizing:border-box;text-align:center">
       <input type="hidden" name="form-name" value="callback">
-      <p hidden><label>לא למלא: <input name="bot-field"></label></p>
+      <p style="display:none !important;position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <p style="font-family:'Rubik',sans-serif;font-weight:600;font-size:clamp(20px,2.4vw,24px);line-height:1.45;margin:0 0 18px;color:#FBF8F4">מעדיפים שאחזור אליכם? השאירו שם וטלפון ואתקשר בהקדם 📞</p>
       <div style="display:flex;flex-direction:column;gap:12px">
         <label style="display:block;text-align:right"><span style="display:block;font-size:17px;margin:0 6px 4px;color:#FBF8F4">שם</span><input name="name" type="text" required autocomplete="name" style="width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:none;background:#FBF8F4;color:#1E3346"></label>
