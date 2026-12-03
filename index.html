@@ -56,6 +56,30 @@
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, true);
 </script>
+<script>
+  // Callback form: send to Netlify Forms with fetch, so it works even if the page's template re-renders the form.
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.getAttribute('name') !== 'callback') return;
+    e.preventDefault();
+    var data = new URLSearchParams(new FormData(f));
+    data.set('form-name', 'callback');
+    var btn = f.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'שולח...'; }
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data.toString() })
+      .then(function (r) {
+        if (!r.ok) throw new Error('bad status');
+        try { if (window.fbq) fbq('track', 'Lead', { content_name: 'callback form' }); } catch (_) {}
+        window.location.href = '/thanks.html';
+      })
+      .catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'חזרו אליי'; }
+        var m = f.querySelector('.cb-error');
+        if (!m) { m = document.createElement('p'); m.className = 'cb-error'; m.style.cssText = 'margin:12px 0 0;color:#FFE3A3;font-weight:700'; f.appendChild(m); }
+        m.textContent = 'משהו השתבש בשליחה. אפשר להתקשר: 054-7726669';
+      });
+  }, true);
+</script>
 <script src="./support.js"></script>
 <!-- Meta Pixel Code -->
 <script>
