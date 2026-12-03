@@ -62,8 +62,13 @@
     var f = e.target;
     if (!f || f.getAttribute('name') !== 'callback') return;
     e.preventDefault();
-    var data = new URLSearchParams(new FormData(f));
+    var nameEl = f.querySelector('input[autocomplete="name"]') || f.querySelector('input[type="text"]');
+    var phoneEl = f.querySelector('input[type="tel"]');
+    var data = new URLSearchParams();
     data.set('form-name', 'callback');
+    data.set('name', nameEl ? nameEl.value.trim() : '');
+    data.set('phone', phoneEl ? phoneEl.value.trim() : '');
+    if (!data.get('name') || !data.get('phone')) { if (nameEl && !data.get('name')) nameEl.focus(); else if (phoneEl) phoneEl.focus(); return; }
     var btn = f.querySelector('button[type="submit"]');
     if (btn) { btn.disabled = true; btn.textContent = 'שולח...'; }
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data.toString() })
