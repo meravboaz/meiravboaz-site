@@ -60,27 +60,29 @@
   // Callback form: send to Netlify Forms with fetch, so it works even if the page's template re-renders the form.
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || f.getAttribute('name') !== 'callback') return;
+    var formName = f ? f.getAttribute('name') : '';
+    if (formName !== 'callback' && formName !== 'trial') return;
     e.preventDefault();
     var nameEl = f.querySelector('input[autocomplete="name"]') || f.querySelector('input[type="text"]');
     var phoneEl = f.querySelector('input[type="tel"]');
     var data = new URLSearchParams();
-    data.set('form-name', 'callback');
+    data.set('form-name', formName);
     data.set('name', nameEl ? nameEl.value.trim() : '');
     data.set('phone', phoneEl ? phoneEl.value.trim() : '');
     if (!data.get('name') || !data.get('phone')) { if (nameEl && !data.get('name')) nameEl.focus(); else if (phoneEl) phoneEl.focus(); return; }
     var btn = f.querySelector('button[type="submit"]');
+    var btnText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'שולח...'; }
     fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data.toString() })
       .then(function (r) {
         if (!r.ok) throw new Error('bad status');
-        try { if (window.fbq) fbq('track', 'Lead', { content_name: 'callback form' }); } catch (_) {}
+        try { if (window.fbq) fbq('track', 'Lead', { content_name: formName === 'trial' ? 'trial lesson 16.12' : 'callback form' }); } catch (_) {}
         window.location.href = '/thanks.html';
       })
       .catch(function () {
-        if (btn) { btn.disabled = false; btn.textContent = 'חזרו אליי'; }
+        if (btn) { btn.disabled = false; btn.textContent = btnText; }
         var m = f.querySelector('.cb-error');
-        if (!m) { m = document.createElement('p'); m.className = 'cb-error'; m.style.cssText = 'margin:12px 0 0;color:#FFE3A3;font-weight:700'; f.appendChild(m); }
+        if (!m) { m = document.createElement('p'); m.className = 'cb-error'; m.style.cssText = 'margin:12px 0 0;font-weight:700;width:100%;color:' + (formName === 'trial' ? '#B3261E' : '#FFE3A3'); f.appendChild(m); }
         m.textContent = 'משהו השתבש בשליחה. אפשר להתקשר: 054-7726669';
       });
   }, true);
@@ -273,6 +275,28 @@ html{scroll-behavior:auto !important}
     <h1 style="font-family:'Rubik',sans-serif;font-weight:700;font-size:clamp(34px,6vw,74px);line-height:1.1;margin:0;color:#FFFFFF;text-shadow:0 2px 8px rgba(12,22,32,.9),0 8px 30px rgba(12,22,32,.72);display:flex;align-items:center;gap:clamp(12px,1.8vw,24px)">מירב המוסיקה</h1>
   </div>
   <p style="position:absolute;top:41%;right:0;left:0;margin:0;text-align:center;color:#FFFFFF;font-family:'Gveret Levin',cursive;font-weight:400;font-size:clamp(24px,3.8vw,48px);letter-spacing:.02em;text-shadow:0 2px 8px rgba(12,22,32,.9),0 8px 30px rgba(12,22,32,.75);padding:0 20px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,28px)">מוסיקה<span aria-hidden="true" style="font-family:serif;font-size:1.3em;color:#E64810;line-height:1;text-shadow:0 2px 10px rgba(12,22,32,.95)">𝄞</span>נגינה<span aria-hidden="true" style="font-family: serif; font-size: 1.3em; color: #E64810; line-height: 1; text-shadow: 0 2px 10px rgba(12,22,32,.95)">𝄞</span>חוויה</p>
+</section>
+
+<!-- Trial lesson strip -->
+<section id="trial" style="position:relative;background:linear-gradient(115deg,#E3C07A 0%,#EDD29A 50%,#E3C07A 100%);color:#1E3346;scroll-margin-top:90px;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;left:-30px;top:-40px;font-family:serif;font-size:220px;line-height:1;color:rgba(30,51,70,.08);pointer-events:none">𝄞</div>
+  <div aria-hidden="true" style="position:absolute;right:-20px;bottom:-70px;font-family:serif;font-size:200px;line-height:1;color:rgba(30,51,70,.07);pointer-events:none">♪</div>
+  <div style="position:relative;box-sizing:border-box;max-width:980px;margin:0 auto;padding:34px 20px 30px;text-align:center">
+    <div style="display:inline-block;background:#E64810;color:#FFFFFF;font-weight:700;font-size:16px;letter-spacing:.02em;padding:7px 16px;border-radius:999px;margin-bottom:14px">רק 10 מקומות!</div>
+    <h2 style="font-family:'Rubik',sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1.15;margin:0 0 18px;text-shadow:none">שיעור חשיפה ללא עלות</h2>
+    <div style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;background:#FFFFFF;color:#1E3346;font-weight:700;font-size:clamp(20px,2.3vw,24px);padding:12px 22px;border-radius:16px;box-shadow:0 8px 24px rgba(30,51,70,.18);margin-bottom:22px">
+      <span style="white-space:nowrap">🗓 יום רביעי 16.12 · <bdi dir="ltr">10:00–11:30</bdi></span><span style="white-space:nowrap">📍 נס ציונה</span>
+    </div>
+    <p style="margin:0 0 18px;font-size:clamp(19px,2.2vw,22px);font-weight:700;color:#1E3346">🎁 למשתתפי השיעור – הטבה מיוחדת בהרשמה לקורס</p>
+    <form name="trial" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:820px;margin:0 auto">
+      <input type="hidden" name="form-name" value="trial">
+      <p style="display:none !important;position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <input name="name" type="text" required autocomplete="name" placeholder="שם" aria-label="שם" style="border:1.5px solid rgba(30,51,70,.18) !important;flex:1 1 220px;min-width:0;box-sizing:border-box;font:inherit;font-size:20px;padding:16px 18px;border-radius:14px;border:none;background:#FFFFFF;color:#1E3346">
+      <input name="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="טלפון" aria-label="טלפון" style="flex:1 1 220px;min-width:0;box-sizing:border-box;font:inherit;font-size:20px;padding:16px 18px;border-radius:14px;border:none;background:#FFFFFF;color:#1E3346;text-align:right">
+      <button type="submit" style="flex:1 1 220px;font:inherit;font-weight:700;font-size:22px;padding:16px 26px;border:none;border-radius:14px;background:#E64810;color:#FFFFFF;cursor:pointer;box-shadow:0 6px 18px rgba(230,72,16,.35)">שמרו לי מקום ←</button>
+    </form>
+    <p style="margin:14px 0 0;font-size:16px;opacity:.95">אחזור אליכם לאישור ההרשמה ולפרטי המקום · מירב 054-772-6669</p>
+  </div>
 </section>
 
 <!-- Trust bar -->
